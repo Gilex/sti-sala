@@ -1,7 +1,7 @@
-import { useState } from "react";
-import api from "../api";
+import { useState, useEffect } from "react";
+import { TextField, Checkbox, Button, FormControlLabel } from "@mui/material";
 
-export default function SalaForm() {
+export default function SalaForm({ initialData = {}, onSubmit }) {
   const [form, setForm] = useState({
     edificio: "",
     piso: "",
@@ -15,45 +15,38 @@ export default function SalaForm() {
     som_funciona: false,
     internet_cabo: false,
     internet_funciona: false,
+    condicoes: "",
   });
 
+  useEffect(() => {
+    if (initialData) setForm(initialData);
+  }, [initialData]);
+
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, checked, type } = e.target;
     setForm({
       ...form,
       [name]: type === "checkbox" ? checked : value,
     });
   };
 
-  const handleSubmit = async () => {
-    await api.post("/salas/", form);
-    alert("Sala registada!");
-  };
-
   return (
     <div>
-      <h2>Registar Sala</h2>
+      <TextField name="edificio" label="Edifício" onChange={handleChange} value={form.edificio}/>
+      <TextField name="piso" label="Piso" onChange={handleChange} value={form.piso}/>
+      <TextField name="nome" label="Nome" onChange={handleChange} value={form.nome}/>
+      <TextField name="numero" label="Número" onChange={handleChange} value={form.numero}/>
 
-      <input name="edificio" placeholder="Edifício" onChange={handleChange}/>
-      <input name="piso" placeholder="Piso" onChange={handleChange}/>
-      <input name="nome" placeholder="Nome" onChange={handleChange}/>
-      <input name="numero" placeholder="Número" onChange={handleChange}/>
+      <FormControlLabel control={<Checkbox name="projetor" onChange={handleChange} checked={form.projetor}/>} label="Projetor"/>
+      <FormControlLabel control={<Checkbox name="hdmi" onChange={handleChange} checked={form.hdmi}/>} label="HDMI"/>
+      <FormControlLabel control={<Checkbox name="vga" onChange={handleChange} checked={form.vga}/>} label="VGA"/>
 
-      <h3>Projetor</h3>
-      <label><input type="checkbox" name="projetor" onChange={handleChange}/> Existe</label>
-      <label><input type="checkbox" name="vga" onChange={handleChange}/> VGA</label>
-      <label><input type="checkbox" name="hdmi" onChange={handleChange}/> HDMI</label>
-      <label><input type="checkbox" name="projetor_funciona" onChange={handleChange}/> Funciona</label>
+      <FormControlLabel control={<Checkbox name="internet_cabo" onChange={handleChange} checked={form.internet_cabo}/>} label="Internet"/>
+      <FormControlLabel control={<Checkbox name="som" onChange={handleChange} checked={form.som}/>} label="Som"/>
 
-      <h3>Som</h3>
-      <label><input type="checkbox" name="som" onChange={handleChange}/> Existe</label>
-      <label><input type="checkbox" name="som_funciona" onChange={handleChange}/> Funciona</label>
+      <TextField name="condicoes" label="Condições" fullWidth onChange={handleChange} value={form.condicoes}/>
 
-      <h3>Internet</h3>
-      <label><input type="checkbox" name="internet_cabo" onChange={handleChange}/> Existe</label>
-      <label><input type="checkbox" name="internet_funciona" onChange={handleChange}/> Funciona</label>
-
-      <button onClick={handleSubmit}>Salvar</button>
+      <Button variant="contained" onClick={() => onSubmit(form)}>Salvar</Button>
     </div>
   );
 }
