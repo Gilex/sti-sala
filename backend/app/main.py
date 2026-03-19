@@ -8,9 +8,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title="STI Salas API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # React Vite
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

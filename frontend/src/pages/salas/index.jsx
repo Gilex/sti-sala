@@ -1,43 +1,76 @@
 import { useEffect, useState } from "react";
-import { Button } from "@mui/material";
+import { Table, Button, Tag, Space } from "antd";
 import { useNavigate } from "react-router-dom";
 import { SalaAPI } from "../../services/api";
 
 export default function SalaIndex() {
-  const [salas, setSalas] = useState([]);
+  const [data, setData] = useState([]);
   const navigate = useNavigate();
 
-  const loadData = () => {
-    SalaAPI.getAll().then(res => setSalas(res.data));
+  const load = () => {
+    SalaAPI.getAll().then(res => setData(res.data));
   };
 
   useEffect(() => {
-    loadData();
+    load();
   }, []);
 
   const handleDelete = async (id) => {
     await SalaAPI.delete(id);
-    loadData();
+    load();
   };
 
-  return (
-    <div>
-      <h2>Salas</h2>
+  const columns = [
+    {
+      title: "Sala",
+      dataIndex: "nome",
+    },
+    {
+      title: "Edifício",
+      dataIndex: "edificio",
+    },
+    {
+      title: "Piso",
+      dataIndex: "piso",
+    },
+    {
+      title: "Projetor",
+      render: (_, r) =>
+        r.projetor_funciona ? <Tag color="green">OK</Tag> : <Tag color="red">Falha</Tag>,
+    },
+    {
+      title: "Internet",
+      render: (_, r) =>
+        r.internet_funciona ? <Tag color="green">OK</Tag> : <Tag color="red">Falha</Tag>,
+    },
+    {
+      title: "Som",
+      render: (_, r) =>
+        r.som_funciona ? <Tag color="green">OK</Tag> : <Tag color="red">Falha</Tag>,
+    },
+    {
+      title: "Ações",
+      render: (_, r) => (
+        <Space>
+          <Button onClick={() => navigate(`/salas/update/${r.id}`)}>Editar</Button>
+          <Button danger onClick={() => handleDelete(r.id)}>Eliminar</Button>
+        </Space>
+      ),
+    },
+  ];
 
-      <Button variant="contained" onClick={() => navigate("/salas/create")}>
+  return (
+    <>
+      <Button type="primary" onClick={() => navigate("/salas/create")}>
         Nova Sala
       </Button>
 
-      {salas.map(s => (
-        <div key={s.id} style={{border: "1px solid #ccc", margin: 10, padding: 10}}>
-          <b>{s.nome}</b> - {s.numero}
-
-          <div>
-            <Button onClick={() => navigate(`/salas/update/${s.id}`)}>Editar</Button>
-            <Button color="error" onClick={() => handleDelete(s.id)}>Eliminar</Button>
-          </div>
-        </div>
-      ))}
-    </div>
+      <Table
+        columns={columns}
+        dataSource={data}
+        rowKey="id"
+        style={{ marginTop: 20 }}
+      />
+    </>
   );
 }

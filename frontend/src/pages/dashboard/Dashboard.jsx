@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Grid } from "@mui/material";
-import StatCard from "../components/StatCard";
-import api from "../services/api";
+import StatCard from "../../components/StatCard";
+import api from "../../services/api";
 import { PieChart, Pie, Cell, Tooltip } from "recharts";
 
 export default function Dashboard() {

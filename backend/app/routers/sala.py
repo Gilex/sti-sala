@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from ..database import SessionLocal
-from .. import crud, schemas
+from .. import crud, schemas, models  # 👈 IMPORTANTE
 
 router = APIRouter(prefix="/salas", tags=["Salas"])
 

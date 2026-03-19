@@ -1,52 +1,103 @@
-import { useState, useEffect } from "react";
-import { TextField, Checkbox, Button, FormControlLabel } from "@mui/material";
+import { Form, Input, Checkbox, Button, Card } from "antd";
 
-export default function SalaForm({ initialData = {}, onSubmit }) {
-  const [form, setForm] = useState({
-    edificio: "",
-    piso: "",
-    nome: "",
-    numero: "",
-    projetor: false,
-    vga: false,
-    hdmi: false,
-    projetor_funciona: false,
-    som: false,
-    som_funciona: false,
-    internet_cabo: false,
-    internet_funciona: false,
-    condicoes: "",
-  });
-
-  useEffect(() => {
-    if (initialData) setForm(initialData);
-  }, [initialData]);
-
-  const handleChange = (e) => {
-    const { name, value, checked, type } = e.target;
-    setForm({
-      ...form,
-      [name]: type === "checkbox" ? checked : value,
-    });
-  };
+export default function SalaForm({ initialValues, onSubmit }) {
+  const [form] = Form.useForm();
 
   return (
-    <div>
-      <TextField name="edificio" label="Edifício" onChange={handleChange} value={form.edificio}/>
-      <TextField name="piso" label="Piso" onChange={handleChange} value={form.piso}/>
-      <TextField name="nome" label="Nome" onChange={handleChange} value={form.nome}/>
-      <TextField name="numero" label="Número" onChange={handleChange} value={form.numero}/>
+    <Card title="Registo de Sala">
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={initialValues}
+        onFinish={onSubmit}
+      >
+        {/* Dados básicos */}
+        <Form.Item name="edificio" label="Edifício" rules={[{ required: true }]}>
+          <Input />
+        </Form.Item>
 
-      <FormControlLabel control={<Checkbox name="projetor" onChange={handleChange} checked={form.projetor}/>} label="Projetor"/>
-      <FormControlLabel control={<Checkbox name="hdmi" onChange={handleChange} checked={form.hdmi}/>} label="HDMI"/>
-      <FormControlLabel control={<Checkbox name="vga" onChange={handleChange} checked={form.vga}/>} label="VGA"/>
+        <Form.Item name="piso" label="Piso" rules={[{ required: true }]}>
+          <Input />
+        </Form.Item>
 
-      <FormControlLabel control={<Checkbox name="internet_cabo" onChange={handleChange} checked={form.internet_cabo}/>} label="Internet"/>
-      <FormControlLabel control={<Checkbox name="som" onChange={handleChange} checked={form.som}/>} label="Som"/>
+        <Form.Item name="nome" label="Nome" rules={[{ required: true }]}>
+          <Input />
+        </Form.Item>
 
-      <TextField name="condicoes" label="Condições" fullWidth onChange={handleChange} value={form.condicoes}/>
+        <Form.Item name="numero" label="Número">
+          <Input />
+        </Form.Item>
 
-      <Button variant="contained" onClick={() => onSubmit(form)}>Salvar</Button>
-    </div>
+        {/* PROJETOR */}
+        <Card type="inner" title="Projetor">
+          <Form.Item name="projetor" valuePropName="checked">
+            <Checkbox>Existe projetor</Checkbox>
+          </Form.Item>
+
+          <Form.Item shouldUpdate>
+            {() =>
+              form.getFieldValue("projetor") && (
+                <>
+                  <Form.Item name="projetor_funciona" valuePropName="checked">
+                    <Checkbox>Está a funcionar</Checkbox>
+                  </Form.Item>
+
+                  <Form.Item name="hdmi" valuePropName="checked">
+                    <Checkbox>HDMI disponível</Checkbox>
+                  </Form.Item>
+
+                  <Form.Item name="vga" valuePropName="checked">
+                    <Checkbox>VGA disponível</Checkbox>
+                  </Form.Item>
+                </>
+              )
+            }
+          </Form.Item>
+        </Card>
+
+        {/* INTERNET */}
+        <Card type="inner" title="Internet">
+          <Form.Item name="internet_cabo" valuePropName="checked">
+            <Checkbox>Tem internet por cabo</Checkbox>
+          </Form.Item>
+
+          <Form.Item shouldUpdate>
+            {() =>
+              form.getFieldValue("internet_cabo") && (
+                <Form.Item name="internet_funciona" valuePropName="checked">
+                  <Checkbox>Internet está a funcionar</Checkbox>
+                </Form.Item>
+              )
+            }
+          </Form.Item>
+        </Card>
+
+        {/* SOM */}
+        <Card type="inner" title="Som">
+          <Form.Item name="som" valuePropName="checked">
+            <Checkbox>Tem sistema de som</Checkbox>
+          </Form.Item>
+
+          <Form.Item shouldUpdate>
+            {() =>
+              form.getFieldValue("som") && (
+                <Form.Item name="som_funciona" valuePropName="checked">
+                  <Checkbox>Som está a funcionar</Checkbox>
+                </Form.Item>
+              )
+            }
+          </Form.Item>
+        </Card>
+
+        {/* OBS */}
+        <Form.Item name="condicoes" label="Observações">
+          <Input.TextArea placeholder="Ex: HDMI não funciona..." />
+        </Form.Item>
+
+        <Button type="primary" htmlType="submit" block>
+          💾 Guardar Registo
+        </Button>
+      </Form>
+    </Card>
   );
 }
